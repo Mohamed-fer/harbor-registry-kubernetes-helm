@@ -1,0 +1,112 @@
+# harbor-values.yaml
+expose:
+  type: ingress
+  tls:
+    enabled: true
+    certSource: secret
+    secret:
+      secretName: harbor-tls
+  ingress:
+    hosts:
+      core: harbor.cgpr.local
+    className: nginx
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/proxy-body-size: "0"
+      nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+      nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
+      nginx.ingress.kubernetes.io/proxy-connect-timeout: "600"
+
+# URL externe
+externalURL: https://harbor.cgpr.local:31077
+
+# Credentials
+harborAdminPassword: "xxxxxxx"
+
+# Clé de chiffrement — 16 caractères obligatoire
+secretKey: "xxxxxxxxxxxxx"
+
+# Base de données
+database:
+  type: internal
+  internal:
+    password: "xxxxxxxx"
+
+# Redis
+redis:
+  type: internal
+
+# Stockage NFS
+persistence:
+  enabled: true
+  resourcePolicy: keep
+  persistentVolumeClaim:
+    registry:
+      existingClaim: harbor-registry-pvc
+      storageClass: nfs-client
+      accessMode: ReadWriteMany
+      size: 100Gi
+    database:
+      existingClaim: harbor-database-pvc
+      storageClass: nfs-client
+      accessMode: ReadWriteOnce
+      size: 10Gi
+    redis:
+      existingClaim: harbor-redis-pvc
+      storageClass: nfs-client
+      accessMode: ReadWriteOnce
+      size: 2Gi
+    jobservice:
+      jobLog:
+        existingClaim: harbor-jobservice-pvc
+        storageClass: nfs-client
+        accessMode: ReadWriteOnce
+        size: 5Gi
+    trivy:
+      existingClaim: harbor-trivy-pvc
+      storageClass: nfs-client
+      accessMode: ReadWriteOnce
+      size: 5Gi
+
+# Scanner Trivy
+trivy:
+  enabled: true
+
+# Notary désactivé
+notary:
+  enabled: false
+
+# Resources
+core:
+  resources:
+    requests:
+      memory: 256Mi
+      cpu: 100m
+    limits:
+      memory: 512Mi
+      cpu: 500m
+
+registry:
+  resources:
+    requests:
+      memory: 256Mi
+      cpu: 100m
+    limits:
+      memory: 512Mi
+      cpu: 500m
+
+jobservice:
+  resources:
+    requests:
+      memory: 256Mi
+      cpu: 100m
+    limits:
+      memory: 512Mi
+      cpu: 500m
+
+# Métriques
+metrics:
+  enabled: true
+
+
+
